@@ -1,0 +1,3063 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Agendar Caminhão">
+    <title>Agendar — Controle de Carradas</title>
+
+    <style>
+        /* =====================================================================
+           ESTILOS GLOBAIS & VARIÁVEIS (100% OFFLINE / SEM DEPENDÊNCIAS)
+           ===================================================================== */
+        :root {
+            --slate-950: #020617;
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-500: #64748b;
+            --slate-400: #94a3b8;
+            --slate-300: #cbd5e1;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --slate-50: #f8fafc;
+            --white: #ffffff;
+
+            --amber-500: #f59e0b;
+            --amber-600: #d97706;
+            --amber-400: #fbbf24;
+            --amber-100: #fef3c7;
+            --amber-50: #fffbeb;
+
+            --emerald-600: #059669;
+            --emerald-500: #10b981;
+            --emerald-400: #34d399;
+            --emerald-100: #d1fae5;
+            --emerald-50: #ecfdf5;
+
+            --sky-600: #0284c7;
+            --sky-500: #0ea5e9;
+            --sky-100: #e0f2fe;
+            --sky-50: #f0f9ff;
+
+            --rose-600: #e11d48;
+            --rose-100: #ffe4e6;
+            --rose-50: #fff1f2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--slate-100);
+            color: var(--slate-800);
+            padding-bottom: 102px;
+            overscroll-behavior-y: contain;
+            user-select: none;
+            line-height: 1.4;
+            overflow-x: hidden;
+        }
+
+        input, textarea, button {
+            font-family: inherit;
+        }
+
+        /* Evita zoom automático em inputs no iOS/Android */
+        input, textarea {
+            font-size: 16px !important;
+        }
+
+        /* =====================================================================
+           CABEÇALHO FIXO ESTILO APLICATIVO ANDROID / APK
+           ===================================================================== */
+        .app-header {
+            background-color: var(--slate-900);
+            color: var(--white);
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            box-shadow: 0 8px 24px rgba(2, 6, 23, 0.28);
+        }
+
+        .header-inner {
+            max-width: 540px;
+            margin: 0 auto;
+            padding: 12px 14px 10px;
+        }
+
+        .header-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand-icon {
+            background-color: var(--amber-500);
+            color: var(--slate-950);
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+        }
+
+        .brand-info {
+            min-width: 0;
+        }
+
+        .brand-title-line {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .app-title {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+
+        .save-badge {
+            font-size: 11px;
+            font-weight: 800;
+            background-color: rgba(16, 185, 129, 0.18);
+            color: var(--emerald-400);
+            border: 1px solid rgba(16, 185, 129, 0.42);
+            padding: 2px 8px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .save-badge.pulse {
+            transform: scale(1.08);
+            background-color: rgba(16, 185, 129, 0.42);
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.55);
+        }
+
+        .app-subtitle {
+            font-size: 11px;
+            color: var(--slate-400);
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .top-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 8px;
+            border-radius: 12px;
+            background-color: var(--slate-800);
+            color: var(--slate-200);
+            border: 1px solid var(--slate-700);
+            cursor: pointer;
+            transition: transform 0.12s ease, background-color 0.15s ease;
+        }
+
+        .top-btn:active {
+            transform: scale(0.94);
+        }
+
+        .top-btn.resumo-top {
+            background-color: rgba(16, 185, 129, 0.14);
+            border-color: rgba(52, 211, 153, 0.4);
+            color: var(--emerald-400);
+        }
+
+        .top-btn.whats {
+            background-color: var(--emerald-600);
+            border-color: var(--emerald-500);
+            color: var(--white);
+        }
+
+        .top-btn span {
+            font-size: 9px;
+            font-weight: 800;
+            margin-top: 2px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        /* Campo Editável Caminhão */
+        .truck-bar {
+            background-color: var(--slate-800);
+            border: 1px solid var(--slate-700);
+            border-radius: 14px;
+            padding: 7px 12px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .truck-bar:focus-within {
+            border-color: var(--amber-400);
+            box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.22);
+        }
+
+        .truck-tag {
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--amber-400);
+            background-color: rgba(251, 191, 36, 0.15);
+            padding: 4px 8px;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .truck-input {
+            background: transparent;
+            border: none;
+            color: var(--white);
+            font-weight: 700;
+            width: 100%;
+            outline: none;
+            user-select: text;
+        }
+
+        .truck-input::placeholder {
+            color: var(--slate-500);
+            font-weight: 500;
+        }
+
+        /* Painel Financeiro em Destaque */
+        .finance-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .finance-card {
+            background-color: var(--slate-800);
+            border: 1px solid var(--slate-700);
+            border-radius: 14px;
+            padding: 9px 11px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .finance-card.week-btn {
+            text-align: left;
+            cursor: pointer;
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+            border-color: rgba(52, 211, 153, 0.5);
+            transition: transform 0.12s ease, box-shadow 0.15s ease;
+        }
+
+        .finance-card.week-btn:active {
+            transform: scale(0.97);
+        }
+
+        .finance-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+        }
+
+        .finance-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--slate-300);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .finance-label strong {
+            color: var(--amber-400);
+        }
+
+        .week-btn .finance-label {
+            color: #a7f3d0;
+            text-transform: uppercase;
+            font-weight: 800;
+        }
+
+        .badge-mini {
+            font-size: 10px;
+            font-weight: 800;
+            background-color: var(--slate-700);
+            color: var(--slate-200);
+            padding: 2px 6px;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        .badge-resumo {
+            font-size: 10px;
+            font-weight: 900;
+            background-color: var(--emerald-400);
+            color: var(--slate-950);
+            padding: 2px 7px;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        .finance-card-bottom {
+            margin-top: 4px;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 4px;
+        }
+
+        .finance-value {
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--white);
+            letter-spacing: -0.02em;
+        }
+
+        .week-btn .finance-value {
+            color: var(--emerald-400);
+        }
+
+        .week-subcount {
+            font-size: 10px;
+            font-weight: 700;
+            color: #a7f3d0;
+        }
+
+        /* =====================================================================
+           ABAS DA SEMANA
+           ===================================================================== */
+        .days-nav {
+            background-color: rgba(2, 6, 23, 0.58);
+            border-top: 1px solid var(--slate-800);
+        }
+
+        .days-scroll {
+            max-width: 540px;
+            margin: 0 auto;
+            display: flex;
+            overflow-x: auto;
+            padding: 8px 12px;
+            gap: 6px;
+            scrollbar-width: none;
+        }
+
+        .days-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .day-tab {
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid transparent;
+            background-color: var(--slate-800);
+            color: var(--slate-300);
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.12s ease, background-color 0.15s ease;
+        }
+
+        .day-tab:active {
+            transform: scale(0.95);
+        }
+
+        .day-tab.active {
+            background-color: var(--amber-500);
+            color: var(--slate-950);
+        }
+
+        .day-tab.all-week {
+            color: var(--emerald-400);
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+
+        .day-tab.all-week.active {
+            background-color: var(--emerald-500);
+            color: var(--slate-950);
+            border-color: var(--emerald-500);
+        }
+
+        .tab-count {
+            font-size: 10px;
+            font-weight: 900;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background-color: var(--slate-700);
+            color: var(--slate-300);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .day-tab.active .tab-count {
+            background-color: rgba(2, 6, 23, 0.2);
+            color: var(--slate-950);
+        }
+
+        .tab-count.has-data {
+            background-color: rgba(16, 185, 129, 0.22);
+            color: var(--emerald-400);
+        }
+
+        .day-tab.active .tab-count.has-data {
+            background-color: rgba(2, 6, 23, 0.22);
+            color: var(--slate-950);
+        }
+
+        .obs-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--sky-500);
+            display: inline-block;
+        }
+
+        .day-tab.active .obs-dot {
+            background-color: var(--slate-950);
+        }
+
+        /* =====================================================================
+           CONTEÚDO PRINCIPAL & CARTÕES DE CARRADA
+           ===================================================================== */
+        .main-content {
+            max-width: 540px;
+            margin: 0 auto;
+            padding: 16px 14px 12px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--slate-900);
+            letter-spacing: -0.02em;
+        }
+
+        .section-subtitle {
+            font-size: 12px;
+            color: var(--slate-500);
+            font-weight: 500;
+        }
+
+        .btn-resumo-outline {
+            background-color: var(--white);
+            color: var(--emerald-600);
+            border: 1.5px solid #6ee7b7;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 9px 12px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+
+        .btn-resumo-outline:active {
+            transform: scale(0.95);
+            background-color: var(--emerald-50);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .load-card {
+            background-color: var(--white);
+            border: 1px solid var(--slate-200);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+            margin-bottom: 16px;
+            animation: slideUp 0.2s ease forwards;
+        }
+
+        .load-card-header {
+            background-color: var(--slate-50);
+            border-bottom: 1px solid var(--slate-200);
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .load-badge-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .load-number {
+            background-color: var(--amber-500);
+            color: var(--slate-950);
+            font-size: 12px;
+            font-weight: 900;
+            padding: 4px 10px;
+            border-radius: 9px;
+        }
+
+        .load-period-tag {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--slate-500);
+        }
+
+        .card-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .card-action-btn {
+            border: none;
+            background: transparent;
+            color: var(--slate-600);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 8px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        .card-action-btn:active {
+            transform: scale(0.94);
+            background-color: var(--slate-100);
+        }
+
+        .card-action-btn.del {
+            color: var(--rose-600);
+        }
+
+        .card-action-btn.del:active {
+            background-color: var(--rose-50);
+        }
+
+        .load-card-body {
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .field-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .field-label {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--slate-500);
+            margin-bottom: 5px;
+        }
+
+        .field-label-row .field-label {
+            margin-bottom: 0;
+        }
+
+        .field-input {
+            width: 100%;
+            background-color: var(--slate-50);
+            border: 1.5px solid var(--slate-300);
+            border-radius: 13px;
+            padding: 12px 13px;
+            color: var(--slate-900);
+            font-weight: 600;
+            outline: none;
+            user-select: text;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+
+        .field-input:focus {
+            background-color: var(--white);
+            border-color: var(--amber-500);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+        }
+
+        /* =====================================================================
+           BLOCO DEDICADO: SELETOR DE PESSOAS + NOMES DINÂMICOS
+           ===================================================================== */
+        .people-box {
+            background-color: var(--sky-50);
+            border: 1.5px solid #bae6fd;
+            border-radius: 16px;
+            padding: 12px;
+        }
+
+        .people-box-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .people-box-title {
+            font-size: 12px;
+            font-weight: 900;
+            color: #0369a1;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .people-counter-pill {
+            font-size: 11px;
+            font-weight: 800;
+            background-color: var(--sky-600);
+            color: var(--white);
+            padding: 3px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .people-selector-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        @media (min-width: 440px) {
+            .people-selector-grid {
+                grid-template-columns: repeat(8, 1fr);
+            }
+        }
+
+        .people-count-btn {
+            padding: 9px 4px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 900;
+            border: 1.5px solid #bae6fd;
+            background-color: var(--white);
+            color: #0369a1;
+            cursor: pointer;
+            transition: transform 0.12s ease, background-color 0.14s ease, color 0.14s ease;
+        }
+
+        .people-count-btn:active {
+            transform: scale(0.95);
+        }
+
+        .people-count-btn.selected {
+            background-color: var(--sky-600);
+            color: var(--white);
+            border-color: var(--sky-600);
+            box-shadow: 0 3px 8px rgba(2, 132, 199, 0.25);
+        }
+
+        .people-custom-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--white);
+            border: 1.5px solid #7dd3fc;
+            border-radius: 12px;
+            padding: 6px 10px;
+            margin-bottom: 10px;
+        }
+
+        .people-custom-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: #0369a1;
+            white-space: nowrap;
+        }
+
+        .people-custom-input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: var(--slate-900);
+            font-weight: 800;
+            outline: none;
+            user-select: text;
+        }
+
+        /* Grade responsiva: 1 coluna no celular, 2 colunas em telas maiores */
+        .people-inputs-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        @media (min-width: 480px) {
+            .people-inputs-list {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .person-row {
+            display: flex;
+            align-items: center;
+            background-color: var(--white);
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .person-row:focus-within {
+            border-color: var(--sky-500);
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16);
+        }
+
+        .person-tag {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            font-size: 11px;
+            font-weight: 900;
+            padding: 11px 9px;
+            white-space: nowrap;
+            border-right: 1px solid #bae6fd;
+            min-width: 72px;
+            text-align: center;
+        }
+
+        .person-input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            padding: 11px 10px;
+            color: var(--slate-900);
+            font-weight: 600;
+            outline: none;
+            user-select: text;
+        }
+
+        .person-input::placeholder {
+            color: var(--slate-400);
+            font-weight: 500;
+        }
+
+        .people-zero-hint {
+            font-size: 12px;
+            font-weight: 600;
+            color: #0369a1;
+            background-color: rgba(224, 242, 254, 0.7);
+            border: 1px dashed #7dd3fc;
+            border-radius: 11px;
+            padding: 9px 11px;
+            text-align: center;
+        }
+
+        /* Botão Hoje */
+        .btn-today {
+            font-size: 11px;
+            font-weight: 800;
+            color: #92400e;
+            background-color: var(--amber-100);
+            border: none;
+            padding: 4px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn-today:active {
+            transform: scale(0.94);
+        }
+
+        /* Input Monetário R$ */
+        .currency-wrap {
+            position: relative;
+        }
+
+        .currency-prefix {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--emerald-600);
+            pointer-events: none;
+        }
+
+        .currency-input {
+            width: 100%;
+            background-color: var(--emerald-50);
+            border: 1.5px solid #6ee7b7;
+            border-radius: 13px;
+            padding: 12px 13px 12px 44px;
+            color: #065f46;
+            font-size: 18px !important;
+            font-weight: 900;
+            outline: none;
+            user-select: text;
+        }
+
+        .currency-input:focus {
+            background-color: var(--white);
+            border-color: var(--emerald-500);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+        }
+
+        /* Seletor Turno: Manhã / Tarde / Integral */
+        .period-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .period-btn {
+            padding: 12px 8px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 800;
+            border: 1.5px solid var(--slate-300);
+            background-color: var(--slate-50);
+            color: var(--slate-600);
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+
+        .period-btn:active {
+            transform: scale(0.95);
+        }
+
+        .period-btn.selected {
+            background-color: var(--slate-900);
+            color: var(--amber-400);
+            border-color: var(--slate-900);
+        }
+
+        /* Botão "+ Adicionar mais" */
+        .btn-add-more {
+            width: 100%;
+            padding: 15px 18px;
+            border-radius: 18px;
+            border: 2px dashed var(--amber-500);
+            background-color: var(--amber-50);
+            color: #78350f;
+            font-size: 15px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            margin-top: 4px;
+            transition: transform 0.12s ease, background-color 0.15s ease;
+        }
+
+        .btn-add-more:active {
+            transform: scale(0.98);
+            background-color: var(--amber-100);
+        }
+
+        /* Bloco Obs. do dia */
+        .obs-card {
+            margin-top: 16px;
+            background-color: var(--white);
+            border: 1px solid var(--slate-200);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+        }
+
+        .obs-header {
+            background-color: var(--sky-50);
+            border-bottom: 1px solid #bae6fd;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .obs-title-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .obs-icon {
+            background-color: var(--sky-600);
+            color: var(--white);
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .obs-label {
+            font-size: 12px;
+            font-weight: 900;
+            color: var(--slate-800);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .obs-opt-tag {
+            font-size: 10px;
+            font-weight: 800;
+            color: #0369a1;
+            background-color: var(--sky-100);
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .obs-clear-btn {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--rose-600);
+            background-color: var(--rose-50);
+            border: 1px solid #fecdd3;
+            padding: 4px 9px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .obs-body {
+            padding: 13px;
+        }
+
+        .obs-textarea {
+            width: 100%;
+            min-height: 88px;
+            background-color: var(--slate-50);
+            border: 1.5px solid var(--slate-300);
+            border-radius: 14px;
+            padding: 12px;
+            color: var(--slate-900);
+            font-weight: 500;
+            resize: none;
+            overflow: hidden;
+            outline: none;
+            user-select: text;
+        }
+.obs-textarea:focus {
+            background-color: var(--white);
+            border-color: var(--sky-500);
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16);
+        }
+
+        /* Divisor de Dia no modo Semana Toda */
+        .week-day-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--slate-900);
+            color: var(--white);
+            padding: 12px 15px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+        }
+
+        .week-day-banner h3 {
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        .week-day-banner span {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--emerald-400);
+            background-color: rgba(16, 185, 129, 0.16);
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        /* =====================================================================
+           BARRA INFERIOR FIXA (CONTROLES NO POLEGAR)
+           ===================================================================== */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            border-top: 1px solid var(--slate-200);
+            box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
+            z-index: 30;
+        }
+
+        .bottom-inner {
+            max-width: 540px;
+            margin: 0 auto;
+            padding: 9px 12px;
+            display: grid;
+            grid-template-columns: auto auto auto 1fr;
+            gap: 7px;
+            align-items: center;
+        }
+
+        .footer-btn {
+            border: none;
+            border-radius: 14px;
+            padding: 12px 11px;
+            font-size: 12px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+
+        .footer-btn:active {
+            transform: scale(0.95);
+        }
+
+        .footer-btn.clear {
+            background-color: var(--rose-50);
+            color: var(--rose-600);
+            border: 1px solid #fecdd3;
+            padding: 12px;
+        }
+
+        .footer-btn.resumo {
+            background-color: var(--slate-100);
+            color: var(--slate-800);
+            border: 1px solid var(--slate-300);
+        }
+
+        .footer-btn.whats {
+            background-color: var(--emerald-600);
+            color: var(--white);
+        }
+
+        .footer-btn.primary {
+            background-color: var(--amber-500);
+            color: var(--slate-950);
+            font-size: 13px;
+            font-weight: 900;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
+        }
+
+        /* =====================================================================
+           MODAIS & TOAST
+           ===================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(2, 6, 23, 0.68);
+            z-index: 50;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-backdrop.center-modal {
+            align-items: center;
+            padding: 16px;
+        }
+
+        @media (min-width: 540px) {
+            .modal-backdrop {
+                align-items: center;
+                padding: 16px;
+            }
+        }
+
+        .modal-sheet {
+            background-color: var(--white);
+            width: 100%;
+            max-width: 510px;
+            border-radius: 26px 26px 0 0;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            animation: slideUp 0.2s ease forwards;
+        }
+
+        .center-modal .modal-sheet {
+            border-radius: 24px;
+            max-width: 390px;
+            text-align: center;
+        }
+
+        @media (min-width: 540px) {
+            .modal-sheet {
+                border-radius: 26px;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            flex-shrink: 0;
+        }
+
+        .modal-title-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-icon.emerald { background-color: var(--emerald-100); color: var(--emerald-600); }
+        .modal-icon.amber { background-color: var(--amber-100); color: var(--amber-600); }
+        .modal-icon.sky { background-color: var(--sky-100); color: var(--sky-600); }
+        .modal-icon.rose { background-color: var(--rose-100); color: var(--rose-600); margin: 0 auto 12px; width: 48px; height: 48px; }
+
+        .modal-title {
+            font-size: 17px;
+            font-weight: 900;
+            color: var(--slate-900);
+        }
+
+        .modal-sub {
+            font-size: 12px;
+            color: var(--slate-500);
+            font-weight: 600;
+        }
+
+        .close-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: none;
+            background-color: var(--slate-100);
+            color: var(--slate-600);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .summary-list {
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .summary-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 13px;
+            border-radius: 14px;
+            border: 1px solid var(--slate-200);
+            background-color: var(--slate-50);
+            cursor: pointer;
+        }
+
+        .summary-row.has-val {
+            background-color: var(--emerald-50);
+            border-color: #a7f3d0;
+        }
+
+        .summary-day-name {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--slate-900);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .summary-day-meta {
+            font-size: 11px;
+            color: var(--slate-500);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .summary-day-val {
+            font-size: 14px;
+            font-weight: 900;
+            color: var(--slate-400);
+        }
+
+        .summary-row.has-val .summary-day-val {
+            color: var(--emerald-600);
+        }
+
+        .grand-total-box {
+            background-color: var(--slate-900);
+            color: var(--white);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .grand-total-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--slate-400);
+            font-weight: 700;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid var(--slate-800);
+        }
+
+        .grand-total-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .grand-total-main span:first-child {
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--slate-300);
+        }
+
+        .grand-total-main span:last-child {
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--emerald-400);
+        }
+
+        .modal-btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn-solid {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 14px;
+            border: none;
+            font-size: 13px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .btn-solid:active {
+            transform: scale(0.97);
+        }
+
+        .btn-emerald { background-color: var(--emerald-600); color: var(--white); }
+        .btn-slate { background-color: var(--slate-900); color: var(--white); }
+        .btn-light { background-color: var(--slate-100); color: var(--slate-700); }
+        .btn-amber { background-color: var(--amber-100); color: #78350f; }
+        .btn-rose { background-color: var(--rose-600); color: var(--white); }
+        .btn-rose-soft { background-color: var(--rose-50); color: var(--rose-600); border: 1px solid #fecdd3; }
+
+        .scope-switch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background-color: var(--slate-100);
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .scope-btn {
+            border: none;
+            padding: 9px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 800;
+            background: transparent;
+            color: var(--slate-600);
+            cursor: pointer;
+        }
+
+        .scope-btn.active {
+            background-color: var(--white);
+            color: var(--slate-900);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .share-textarea {
+            width: 100%;
+            background-color: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: 14px;
+            padding: 12px;
+            font-size: 12px !important;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            color: var(--slate-800);
+            margin-bottom: 12px;
+            resize: none;
+            user-select: text;
+        }
+
+        .info-box {
+            background-color: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: var(--slate-700);
+            line-height: 1.5;
+        }
+
+        .info-box.emerald {
+            background-color: var(--emerald-50);
+            border-color: #a7f3d0;
+            color: #064e3b;
+        }
+
+        .pill-tag {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+            padding: 2px 7px;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            background-color: var(--emerald-600);
+            color: var(--white);
+        }
+
+        .pill-tag.dark {
+            background-color: var(--slate-800);
+        }
+
+        .stack-space {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Toast de feedback */
+        .toast {
+            position: fixed;
+            top: 90px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-8px);
+            background-color: var(--slate-900);
+            color: var(--white);
+            border: 1px solid var(--slate-700);
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 60;
+            white-space: nowrap;
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =====================================================================
+         1. CABEÇALHO ESTILO APLICATIVO ANDROID / APK
+         ===================================================================== -->
+    <header class="app-header">
+        <div class="header-inner">
+            <!-- Linha 1: Título, Selo Salvo no Aparelho e Atalhos Rápidos -->
+            <div class="header-top-row">
+                <div class="brand-box">
+                    <div class="brand-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
+                            <path d="M15 18H9"/>
+                            <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
+                            <circle cx="17" cy="18" r="2"/>
+                            <circle cx="7" cy="18" r="2"/>
+                        </svg>
+                    </div>
+                    <div class="brand-info">
+                        <div class="brand-title-line">
+                            <h1 class="app-title">Agendar</h1>
+                            <span id="saveIndicator" class="save-badge">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/>
+                                </svg>
+                                <span>Salvo no aparelho</span>
+                            </span>
+                        </div>
+                        <p class="app-subtitle">Controle de Carradas • 100% Offline</p>
+                    </div>
+                </div>
+
+                <div class="top-actions">
+                    <button type="button" class="top-btn" onclick="openModal('installModal')" title="Instalar como App">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>
+                        </svg>
+                        <span>App</span>
+                    </button>
+
+                    <button type="button" class="top-btn" onclick="openModal('backupModal')" title="Backup e Restauração">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v8"/><path d="m16 6-4 4-4-4"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 18h.01"/><path d="M10 18h.01"/>
+                        </svg>
+                        <span>Backup</span>
+                    </button>
+
+                    <button type="button" class="top-btn resumo-top" onclick="openWeekSummaryModal()" title="Resumo R$ da Semana">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><path d="M16 14v4"/><path d="M12 14v4"/><path d="M8 14v4"/>
+                        </svg>
+                        <span>Resumo R$</span>
+                    </button>
+
+                    <button type="button" class="top-btn whats" onclick="openShareModal()" title="Enviar no WhatsApp">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
+                        </svg>
+                        <span>Whats</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Linha 2: Campo Editável Caminhão -->
+            <div class="truck-bar">
+                <span class="truck-tag">Caminhão</span>
+                <input
+                    type="text"
+                    id="truckTitleInput"
+                    class="truck-input"
+                    placeholder="Nome, modelo ou placa do caminhão..."
+                    oninput="updateTruckTitle(this.value)"
+                >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                </svg>
+            </div>
+
+            <!-- =================================================================
+                 2. PAINEL FINANCEIRO EM DESTAQUE (TOTAL DO DIA & SOMA DA SEMANA)
+                 ================================================================= -->
+            <div class="finance-grid">
+                <div class="finance-card">
+                    <div class="finance-card-top">
+                        <span class="finance-label">Total <strong id="summaryDayLabel">Segunda</strong></span>
+                        <span id="dayCountBadge" class="badge-mini">0 carradas</span>
+                    </div>
+                    <div class="finance-card-bottom">
+                        <span id="dayTotalValue" class="finance-value">R$ 0,00</span>
+                    </div>
+                </div>
+
+                <button type="button" class="finance-card week-btn" onclick="openWeekSummaryModal()">
+                    <div class="finance-card-top">
+                        <span class="finance-label">Soma da Semana</span>
+                        <span class="badge-resumo">Resumo R$</span>
+                    </div>
+                    <div class="finance-card-bottom">
+                        <span id="weekTotalValue" class="finance-value">R$ 0,00</span>
+                        <span id="weekCountBadge" class="week-subcount">0 tot.</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             3. NAVEGAÇÃO POR DIAS DA SEMANA + SEMANA TODA
+             ===================================================================== -->
+        <nav class="days-nav">
+            <div id="daysTabBar" class="days-scroll"></div>
+        </nav>
+    </header>
+
+    <!-- =====================================================================
+         4. CONTEÚDO PRINCIPAL (CARTÕES DE CARRADA + RODAPÉ DO DIA)
+         ===================================================================== -->
+    <main class="main-content">
+        <div class="section-header">
+            <div>
+                <h2 id="currentDayHeading" class="section-title">Segunda-feira</h2>
+                <p id="currentDaySubtext" class="section-subtitle">Anotações de Segunda</p>
+            </div>
+
+            <button type="button" class="btn-resumo-outline" onclick="openWeekSummaryModal()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                       <rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>
+                       </svg>
+                <span>Resumo R$</span>
+            </button>
+        </div>
+
+        <div id="cardsContainer"></div>
+    </main>
+
+    <!-- =====================================================================
+         BARRA INFERIOR FIXA (CONTROLES NO POLEGAR)
+         ===================================================================== -->
+    <footer class="bottom-bar">
+        <div class="bottom-inner">
+            <button type="button" class="footer-btn clear" onclick="openClearModal()" title="Limpar Tudo">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>
+                </svg>
+            </button>
+
+            <button type="button" class="footer-btn resumo" onclick="openWeekSummaryModal()">
+                <span>Resumo R$</span>
+            </button>
+
+            <button type="button" class="footer-btn whats" onclick="openShareModal()">
+                <span>WhatsApp</span>
+            </button>
+
+            <button type="button" id="bottomAddBtn" class="footer-btn primary" onclick="addNewLoad(state.activeDay)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>
+                </svg>
+                <span>+ Carrada</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         MODAL 1: RESUMO FINANCEIRO DA SEMANA
+         ===================================================================== -->
+    <div id="weekSummaryModal" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <div class="modal-title-box">
+                    <div class="modal-icon emerald">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="modal-title">Resumo da Semana</h3>
+                        <p id="summaryTruckSubtitle" class="modal-sub">Caminhão: Não informado</p>
+                    </div>
+                </div>
+                <button type="button" class="close-btn" onclick="closeModal('weekSummaryModal')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div id="weekSummaryBreakdown" class="summary-list"></div>
+
+            <div class="grand-total-box">
+                <div class="grand-total-meta">
+                    <span id="summaryModalTotalLoads">0 carradas somadas</span>
+                    <span id="summaryModalTotalPeople">0 pessoas escolhidas</span>
+                </div>
+                <div class="grand-total-main">
+                    <span>Soma Total da Semana</span>
+                    <span id="summaryModalGrandTotal">R$ 0,00</span>
+                </div>
+            </div>
+
+            <div class="modal-btn-grid">
+                <button type="button" class="btn-solid btn-emerald" onclick="closeModal('weekSummaryModal'); openShareModal('week');">
+                    <span>Enviar Semana WhatsApp</span>
+                </button>
+                <button type="button" class="btn-solid btn-rose-soft" onclick="closeModal('weekSummaryModal'); openClearModal();">
+                    <span>Apagar Semana</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: WHATSAPP E COPIAR RELATÓRIO
+         ===================================================================== -->
+    <div id="shareModal" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <div class="modal-title-box">
+                    <div class="modal-icon emerald">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="modal-title">Enviar no WhatsApp</h3>
+                </div>
+                <button type="button" class="close-btn" onclick="closeModal('shareModal')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="scope-switch">
+                <button type="button" id="shareScopeDayBtn" class="scope-btn active" onclick="setShareScope('day')">
+                    Apenas <span id="shareDayName">Segunda</span>
+                </button>
+                <button type="button" id="shareScopeWeekBtn" class="scope-btn" onclick="setShareScope('week')">
+                    Semana Completa
+                </button>
+            </div>
+
+            <textarea id="sharePreviewText" rows="9" readonly class="share-textarea"></textarea>
+
+            <div class="modal-btn-grid">
+                <button type="button" class="btn-solid btn-slate" onclick="copyShareText()">
+                    <span>Copiar Texto</span>
+                </button>
+                <button type="button" class="btn-solid btn-emerald" onclick="sendToWhatsApp()">
+                    <span>Abrir WhatsApp</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 3: INSTALAR COMO APP / APK NA TELA INICIAL
+         ===================================================================== -->
+    <div id="installModal" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <div class="modal-title-box">
+                    <div class="modal-icon amber">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>
+                        </svg>
+                    </div>
+                    <h3 class="modal-title">Instalar como App no Celular</h3>
+                </div>
+                <button type="button" class="close-btn" onclick="closeModal('installModal')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <p style="font-size: 12px; color: #475569; margin-bottom: 12px;">
+                O <strong>Agendar</strong> funciona <strong>100% offline</strong> e salva tudo automaticamente no aparelho. Para adicionar o ícone na tela inicial igual a um APK:
+            </p>
+
+            <div class="info-box">
+                <span class="pill-tag">Android (Google Chrome)</span>
+                <p>1. Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito.<br>
+                2. Toque em <strong>"Adicionar à tela inicial"</strong> ou <strong>"Instalar aplicativo"</strong>.</p>
+            </div>
+
+            <div class="info-box">
+                <span class="pill-tag dark">iPhone (Safari)</span>
+                <p>1. Toque no botão <strong>Compartilhar</strong> (quadrado com seta para cima).<br>
+                2. Selecione <strong>"Adicionar à Tela de Início"</strong>.</p>
+            </div>
+
+            <button type="button" class="btn-solid btn-slate" onclick="closeModal('installModal')">Entendi</button>
+        </div>
+    </div>
+        <!-- =====================================================================
+         MODAL 4: BACKUP, RESTAURAÇÃO E LIMPEZA
+         ===================================================================== -->
+    <div id="backupModal" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <div class="modal-title-box">
+                    <div class="modal-icon sky">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v8"/><path d="m16 6-4 4-4-4"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 18h.01"/><path d="M10 18h.01"/>
+                        </svg>
+                    </div>
+                    <h3 class="modal-title">Backup e Proteção</h3>
+                </div>
+                <button type="button" class="close-btn" onclick="closeModal('backupModal')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="info-box emerald">
+                <strong>Salvamento Permanente Ativo:</strong> Suas carradas, nomes das pessoas e observações ficam gravados na memória do celular. Nada é apagado ao fechar o aplicativo.
+            </div>
+
+            <div class="stack-space">
+                <button type="button" class="btn-solid btn-slate" onclick="downloadBackupFile()">
+                    <span>Exportar Backup (.json)</span>
+                </button>
+
+                <label class="btn-solid btn-light" style="cursor: pointer;">
+                    <span>Restaurar Backup (.json)</span>
+                    <input type="file" accept=".json,application/json" onchange="restoreBackupFile(event)" class="hidden">
+                </label>
+
+                <button type="button" class="btn-solid btn-rose-soft" onclick="closeModal('backupModal'); openClearModal();">
+                    <span>Limpar Dados com Confirmação</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 5: CONFIRMAR EXCLUSÃO DE CARRADA INDIVIDUAL
+         ===================================================================== -->
+    <div id="deleteSingleModal" class="modal-backdrop center-modal">
+        <div class="modal-sheet">
+            <div class="modal-icon rose">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>
+                </svg>
+            </div>
+            <h3 class="modal-title" style="margin-bottom: 6px;">Apagar esta carrada?</h3>
+            <p id="deleteSingleDesc" style="font-size: 12px; color: #64748b; margin-bottom: 18px;">
+                Tem certeza que deseja excluir esta carrada?
+            </p>
+            <div class="modal-btn-grid">
+                <button type="button" class="btn-solid btn-light" onclick="closeModal('deleteSingleModal')">Cancelar</button>
+                <button type="button" class="btn-solid btn-rose" onclick="confirmRemoveSingleLoad()">Sim, Apagar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 6: CONFIRMAR LIMPEZA EM 2 ETAPAS
+         ===================================================================== -->
+    <div id="clearModal" class="modal-backdrop center-modal">
+        <div class="modal-sheet">
+            <div class="modal-icon rose">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>
+                </svg>
+            </div>
+            <h3 id="clearModalTitle" class="modal-title" style="margin-bottom: 6px;">Apagar Anotações?</h3>
+            <p id="clearModalDesc" style="font-size: 12px; color: #64748b; margin-bottom: 18px;">
+                Seus dados ficam salvos até você decidir apagar. Escolha abaixo:
+            </p>
+
+            <div id="clearStep1" class="stack-space">
+                <button type="button" class="btn-solid btn-amber" onclick="prepareClearStep2('day')">
+                    Apagar apenas <span id="clearDayBtnName">Segunda</span>
+                </button>
+                <button type="button" class="btn-solid btn-rose" onclick="prepareClearStep2('week')">
+                    Apagar Semana Inteira (Limpar Tudo)
+                </button>
+                <button type="button" class="btn-solid btn-light" onclick="closeModal('clearModal')">
+                    Cancelar (Manter Salvo)
+                </button>
+            </div>
+
+            <div id="clearStep2" class="stack-space hidden">
+                <button type="button" class="btn-solid btn-rose" onclick="executeConfirmedClear()">
+                    Confirmar e Apagar Agora
+                </button>
+                <button type="button" class="btn-solid btn-light" onclick="resetClearModal()">
+                    Voltar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICAÇÃO -->
+    <div id="toast" class="toast">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5"/>
+        </svg>
+        <span id="toastMessage">Salvo!</span>
+    </div>
+
+    <!-- =====================================================================
+         LÓGICA JAVASCRIPT COMPLETA (ESTADO, PERSISTÊNCIA, CÁLCULOS & UI)
+         ===================================================================== -->
+    <script>
+        const DAYS_OF_WEEK = [
+            { id: 'segunda', short: 'Segunda', full: 'Segunda-feira' },
+            { id: 'terca', short: 'Terça', full: 'Terça-feira' },
+            { id: 'quarta', short: 'Quarta', full: 'Quarta-feira' },
+            { id: 'quinta', short: 'Quinta', full: 'Quinta-feira' },
+            { id: 'sexta', short: 'Sexta', full: 'Sexta-feira' },
+            { id: 'sabado', short: 'Sábado', full: 'Sábado' },
+            { id: 'domingo', short: 'Domingo', full: 'Domingo' }
+        ];
+
+        const STORAGE_KEY = 'agendar_caminhao_apk_v1';
+        const LEGACY_KEYS = [
+            'agendar_caminhao_v4_pessoas_dinamico',
+            'agendar_caminhao_v3_pessoas',
+            'agendar_caminhao_unificado_v2',
+            'agendar_caminhao_unificado_v1',
+            'agendar_caminhao_v1'
+        ];
+        const MAX_CUSTOM_PEOPLE = 30;
+
+        /**
+         * Cria um novo objeto de carrada com padrão de 3 pessoas e nomes vazios.
+         */
+        function createEmptyLoad() {
+            return {
+                id: 'load_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+                motorista: '',
+                quantidadeCarrada: '',
+                quantidadePessoas: 3,
+                customPeopleMode: false,
+                nomesPessoas: ['', '', ''],
+                data: '',
+                deQuem: '',
+                periodo: 'Manhã',
+                valor: ''
+            };
+        }
+
+        /**
+         * Normaliza e garante compatibilidade de dados carregados ou restaurados.
+         */
+        function normalizeLoad(rawLoad) {
+            const base = createEmptyLoad();
+            const item = { ...base, ...(rawLoad || {}) };
+
+            let nomes = Array.isArray(item.nomesPessoas)
+                ? item.nomesPessoas.map(n => (n === null || n === undefined ? '' : String(n)))
+                : [];
+
+            // Compatibilidade com versões antigas que usavam pessoa1, pessoa2, pessoa3
+            if (nomes.length === 0 && (item.pessoa1 || item.pessoa2 || item.pessoa3)) {
+                nomes = [
+                    String(item.pessoa1 || ''),
+                    String(item.pessoa2 || ''),
+                    String(item.pessoa3 || '')
+                ];
+            }
+
+            let count = parseInt(item.quantidadePessoas, 10);
+            if (isNaN(count) || count < 0) {
+                const filledLen = nomes.filter(n => n.trim().length > 0).length;
+                count = filledLen > 0 ? Math.max(3, nomes.length) : 3;
+            }
+            count = Math.min(count, MAX_CUSTOM_PEOPLE);
+
+            while (nomes.length < count) {
+                nomes.push('');
+            }
+
+            item.quantidadePessoas = count;
+            item.customPeopleMode = Boolean(item.customPeopleMode) || count > 6;
+            item.nomesPessoas = nomes;
+            if (!['Manhã', 'Tarde', 'Integral'].includes(item.periodo)) {
+                item.periodo = 'Manhã';
+            }
+            return item;
+        }
+
+        /**
+         * Retorna o estado inicial padrão para todos os dias da semana.
+         */
+        function getDefaultState() {
+            const loadsByDay = {};
+            const notesByDay = {};
+            DAYS_OF_WEEK.forEach(d => {
+                loadsByDay[d.id] = [createEmptyLoad()];
+                notesByDay[d.id] = '';
+            });
+            return {
+                truckTitle: '',
+                activeDay: 'segunda',
+                viewAllDays: false,
+                loads: loadsByDay,
+                dayNotes: notesByDay
+            };
+        }
+
+        let state = loadState();
+        let currentShareScope = 'day';
+        let pendingDeleteTarget = null;
+        let pendingClearScope = null;
+        let savePulseTimeout = null;
+        let toastTimeout = null;
+
+        // =====================================================================
+        // PERSISTÊNCIA NO APARELHO (LOCALSTORAGE + NAVIGATOR.STORAGE.PERSIST)
+        // =====================================================================
+        async function requestPersistentStorage() {
+            try {
+                if (navigator.storage && typeof navigator.storage.persist === 'function') {
+                    await navigator.storage.persist();
+                }
+            } catch (e) {
+                console.warn('Persistência não disponível neste ambiente:', e);
+            }
+        }
+
+        function loadState() {
+            try {
+                let raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    for (const oldKey of LEGACY_KEYS) {
+                        const found = localStorage.getItem(oldKey);
+                        if (found) {
+                            raw = found;
+                            break;
+                        }
+                    }
+                }
+                if (!raw) return getDefaultState();
+
+                const parsed = JSON.parse(raw);
+                const def = getDefaultState();
+                if (!parsed || typeof parsed !== 'object') return def;
+
+                if (!parsed.loads || typeof parsed.loads !== 'object') parsed.loads = {};
+                if (!parsed.dayNotes || typeof parsed.dayNotes !== 'object') parsed.dayNotes = {};
+
+                DAYS_OF_WEEK.forEach(d => {
+                    if (!Array.isArray(parsed.loads[d.id]) || parsed.loads[d.id].length === 0) {
+                        parsed.loads[d.id] = [createEmptyLoad()];
+                    } else {
+                        parsed.loads[d.id] = parsed.loads[d.id].map(normalizeLoad);
+                    }
+                    if (typeof parsed.dayNotes[d.id] !== 'string') {
+                        parsed.dayNotes[d.id] = '';
+                    }
+                });
+
+                const activeDayValid = DAYS_OF_WEEK.some(d => d.id === parsed.activeDay);
+                return {
+                    ...def,
+                    ...parsed,
+                    activeDay: activeDayValid ? parsed.activeDay : def.activeDay
+                };
+            } catch (e) {
+                console.error('Erro ao carregar dados salvos:', e);
+                return getDefaultState();
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                pulseSaveIndicator();
+                updateSummaries();
+                renderTabs();
+            } catch (e) {
+                console.error('Erro ao salvar no aparelho:', e);
+                showToast('Erro ao salvar na memória do celular.');
+            }
+        }
+
+        function pulseSaveIndicator() {
+            const el = document.getElementById('saveIndicator');
+            if (!el) return;
+            el.classList.add('pulse');
+            clearTimeout(savePulseTimeout);
+            savePulseTimeout = setTimeout(() => {
+                el.classList.remove('pulse');
+            }, 360);
+        }
+           // =====================================================================
+        // UTILITÁRIOS DE FORMATAÇÃO, MOEDA, DATAS E PESSOAS
+        // =====================================================================
+        function parseCurrencyValue(str) {
+            if (typeof str === 'number') return isNaN(str) ? 0 : str;
+            if (!str) return 0;
+            const cleaned = String(str).replace(/[^\d,.-]/g, '').trim();
+            if (!cleaned) return 0;
+            if (cleaned.includes(',') && cleaned.includes('.')) {
+                return parseFloat(cleaned.replace(/\./g, '').replace(',', '.')) || 0;
+            }
+            if (cleaned.includes(',')) {
+                return parseFloat(cleaned.replace(',', '.')) || 0;
+            }
+            return parseFloat(cleaned) || 0;
+        }
+
+        function formatCurrencyInputMask(rawVal) {
+            const digits = String(rawVal || '').replace(/\D/g, '');
+            if (!digits) return '';
+            const num = parseInt(digits, 10) / 100;
+            return num.toLocaleString('pt-BR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function formatBRL(value) {
+            return (value || 0).toLocaleString('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            });
+        }
+
+        function getTodayISO() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function formatDateBR(isoDate) {
+            if (!isoDate) return '';
+            const parts = String(isoDate).split('-');
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        function getSelectedPeopleCount(load) {
+            const n = parseInt(load.quantidadePessoas, 10);
+            if (isNaN(n) || n < 0) return 0;
+            return Math.min(n, MAX_CUSTOM_PEOPLE);
+        }
+
+        function getActivePeopleSlots(load) {
+            const count = getSelectedPeopleCount(load);
+            const names = Array.isArray(load.nomesPessoas) ? load.nomesPessoas : [];
+            const slots = [];
+            for (let i = 0; i < count; i++) {
+                slots.push(names[i] !== undefined ? String(names[i]) : '');
+            }
+            return slots;
+        }
+
+        function getPeopleList(load) {
+            return getActivePeopleSlots(load)
+                .map(name => name.trim())
+                .filter(Boolean);
+        }
+
+        function formatPeopleBadgeText(load) {
+            const selectedCount = getSelectedPeopleCount(load);
+            if (selectedCount === 0) {
+                return '0 pessoas';
+            }
+            const filledCount = getPeopleList(load).length;
+            return `${selectedCount} ${selectedCount === 1 ? 'pessoa' : 'pessoas'} • ${filledCount}/${selectedCount} nomes`;
+        }
+
+        function isLoadFilled(load) {
+            return Boolean(
+                (load.motorista && load.motorista.trim()) ||
+                (load.quantidadeCarrada && load.quantidadeCarrada.trim()) ||
+                getPeopleList(load).length > 0 ||
+                (load.data && load.data.trim()) ||
+                (load.deQuem && load.deQuem.trim()) ||
+                parseCurrencyValue(load.valor) > 0
+            );
+        }
+
+        function hasDayNote(dayId) {
+            return Boolean(state.dayNotes && state.dayNotes[dayId] && state.dayNotes[dayId].trim().length > 0);
+        }
+
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function autoResizeTextarea(el) {
+            if (!el) return;
+            el.style.height = 'auto';
+            el.style.height = Math.max(88, el.scrollHeight) + 'px';
+        }
+
+        // =====================================================================
+        // ATUALIZAÇÃO DOS TOTAIS FINANCEIROS (DIA E SEMANA)
+        // =====================================================================
+        function updateSummaries() {
+            const activeDayObj = DAYS_OF_WEEK.find(d => d.id === state.activeDay) || DAYS_OF_WEEK[0];
+            document.getElementById('summaryDayLabel').textContent = activeDayObj.short;
+
+            const activeLoads = state.loads[state.activeDay] || [];
+            let dayTotal = 0;
+            let dayFilledCount = 0;
+
+            activeLoads.forEach(item => {
+                dayTotal += parseCurrencyValue(item.valor);
+                if (isLoadFilled(item)) dayFilledCount++;
+            });
+
+            document.getElementById('dayTotalValue').textContent = formatBRL(dayTotal);
+            document.getElementById('dayCountBadge').textContent = `${dayFilledCount} ${dayFilledCount === 1 ? 'carrada' : 'carradas'}`;
+
+            let weekTotal = 0;
+            let weekFilledCount = 0;
+
+            DAYS_OF_WEEK.forEach(d => {
+                const list = state.loads[d.id] || [];
+                list.forEach(item => {
+                    weekTotal += parseCurrencyValue(item.valor);
+                    if (isLoadFilled(item)) weekFilledCount++;
+                });
+            });
+
+            document.getElementById('weekTotalValue').textContent = formatBRL(weekTotal);
+            document.getElementById('weekCountBadge').textContent = `${weekFilledCount} tot.`;
+        }
+        // =====================================================================
+        // ABAS DE NAVEGAÇÃO (SEGUNDA A DOMINGO + SEMANA TODA)
+        // =====================================================================
+        function renderTabs() {
+            const tabBar = document.getElementById('daysTabBar');
+            if (!tabBar) return;
+
+            const dayTabsHTML = DAYS_OF_WEEK.map(day => {
+                const isSelected = !state.viewAllDays && state.activeDay === day.id;
+                const loads = state.loads[day.id] || [];
+                const count = loads.filter(isLoadFilled).length;
+                const noted = hasDayNote(day.id);
+
+                return `
+                    <button
+                        type="button"
+                        onclick="selectDay('${day.id}')"
+                        class="day-tab ${isSelected ? 'active' : ''}"
+                    >
+                        <span>${day.short}</span>
+                        <span class="tab-count ${(count > 0 || noted) ? 'has-data' : ''}">
+                            ${count}
+                            ${noted ? '<span class="obs-dot" title="Possui Obs. do dia"></span>' : ''}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+
+            const totalAllCount = DAYS_OF_WEEK.reduce((acc, d) => acc + (state.loads[d.id] || []).filter(isLoadFilled).length, 0);
+
+            const allTabHTML = `
+                <button
+                    type="button"
+                    onclick="selectAllWeekView()"
+                    class="day-tab all-week ${state.viewAllDays ? 'active' : ''}"
+                >
+                    <span>Semana Toda</span>
+                    <span class="tab-count ${totalAllCount > 0 ? 'has-data' : ''}">${totalAllCount}</span>
+                </button>
+            `;
+
+            tabBar.innerHTML = dayTabsHTML + allTabHTML;
+        }
+
+        function selectDay(dayId) {
+            state.activeDay = dayId;
+            state.viewAllDays = false;
+            saveState();
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function selectAllWeekView() {
+            state.viewAllDays = true;
+            saveState();
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =====================================================================
+        // EDIÇÃO DE CAMPOS, PESSOAS, OBS DO DIA E CARTÕES
+        // =====================================================================
+        function updateTruckTitle(val) {
+            state.truckTitle = val;
+            saveState();
+        }
+
+        function updateDayNote(dayId, val, textareaEl) {
+            if (!state.dayNotes) state.dayNotes = {};
+            state.dayNotes[dayId] = val;
+            if (textareaEl) autoResizeTextarea(textareaEl);
+            saveState();
+        }
+
+        function clearDayNote(dayId) {
+            if (!state.dayNotes) state.dayNotes = {};
+            state.dayNotes[dayId] = '';
+            saveState();
+            renderAll();
+            showToast('Obs. do dia limpa!');
+        }
+
+        function updateLoadField(dayId, loadIndex, field, value) {
+            if (!state.loads[dayId] || !state.loads[dayId][loadIndex]) return;
+            state.loads[dayId][loadIndex][field] = value;
+            saveState();
+        }
+
+        function setPeopleCount(dayId, loadIndex, newCount, enableCustomInput) {
+            const load = state.loads[dayId] && state.loads[dayId][loadIndex];
+            if (!load) return;
+
+            let count = parseInt(newCount, 10);
+            if (isNaN(count) || count < 0) count = 0;
+            count = Math.min(count, MAX_CUSTOM_PEOPLE);
+
+            if (!Array.isArray(load.nomesPessoas)) {
+                load.nomesPessoas = [];
+            }
+            while (load.nomesPessoas.length < count) {
+                load.nomesPessoas.push('');
+            }
+
+            load.quantidadePessoas = count;
+            if (typeof enableCustomInput === 'boolean') {
+                load.customPeopleMode = enableCustomInput;
+            } else if (count > 6) {
+                load.customPeopleMode = true;
+            }
+
+            saveState();
+            renderAll();
+
+            if (enableCustomInput) {
+                setTimeout(() => {
+                    const customInput = document.getElementById(`customPeopleInput_${dayId}_${loadIndex}`);
+                    if (customInput) customInput.focus();
+                }, 40);
+            }
+        }
+
+        function handleCustomPeopleInput(dayId, loadIndex, rawValue) {
+            const load = state.loads[dayId] && state.loads[dayId][loadIndex];
+            if (!load) return;
+
+            const digitsOnly = String(rawValue || '').replace(/\D/g, '');
+            if (digitsOnly === '') {
+                load.quantidadePessoas = 0;
+                if (!Array.isArray(load.nomesPessoas)) load.nomesPessoas = [];
+                saveState();
+                renderPeopleSectionOnly(dayId, loadIndex, true);
+                return;
+            }
+
+            let count = parseInt(digitsOnly, 10);
+            if (isNaN(count)) count = 0;
+            if (count > MAX_CUSTOM_PEOPLE) {
+                count = MAX_CUSTOM_PEOPLE;
+                showToast(`Máximo de ${MAX_CUSTOM_PEOPLE} pessoas por carrada.`);
+            }
+
+            if (!Array.isArray(load.nomesPessoas)) load.nomesPessoas = [];
+            while (load.nomesPessoas.length < count) {
+                load.nomesPessoas.push('');
+            }
+
+            load.quantidadePessoas = count;
+            load.customPeopleMode = true;
+            saveState();
+            renderPeopleSectionOnly(dayId, loadIndex, true);
+        }
+
+        function updatePersonName(dayId, loadIndex, personIdx, value) {
+            const load = state.loads[dayId] && state.loads[dayId][loadIndex];
+            if (!load) return;
+
+            if (!Array.isArray(load.nomesPessoas)) {
+                load.nomesPessoas = [];
+            }
+            while (load.nomesPessoas.length <= personIdx) {
+                load.nomesPessoas.push('');
+            }
+            load.nomesPessoas[personIdx] = value;
+
+            const countPill = document.getElementById(`peoplePill_${dayId}_${loadIndex}`);
+            if (countPill) {
+                countPill.textContent = formatPeopleBadgeText(load);
+            }
+
+            saveState();
+        }
+
+        function buildPeopleInputsHTML(dayId, loadIndex, load) {
+            const slots = getActivePeopleSlots(load);
+            if (slots.length === 0) {
+                return `<div class="people-zero-hint">0 pessoas selecionadas para esta carrada. Toque em um número acima para adicionar nomes.</div>`;
+            }
+
+            return slots.map((name, idx) => `
+                <div class="person-row">
+                    <span class="person-tag">Pessoa ${idx + 1}</span>
+                    <input
+                        type="text"
+                        class="person-input"
+                        value="${escapeHTML(name)}"
+                        placeholder="Nome da ${idx + 1}ª pessoa"
+                        oninput="updatePersonName('${dayId}', ${loadIndex}, ${idx}, this.value)"
+                    >
+                </div>
+            `).join('');
+        }
+
+        function buildPeopleBoxHTML(dayId, loadIndex, load) {
+            const selectedCount = getSelectedPeopleCount(load);
+            const isCustom = Boolean(load.customPeopleMode) || selectedCount > 6;
+            const quickCounts = [0, 1, 2, 3, 4, 5, 6];
+
+            return `
+                <div id="peopleBox_${dayId}_${loadIndex}" class="people-box">
+                    <div class="people-box-header">
+                        <span class="people-box-title">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                            </svg>
+                            <span>Pessoas da carrada</span>
+                        </span>
+                        <span id="peoplePill_${dayId}_${loadIndex}" class="people-counter-pill">${formatPeopleBadgeText(load)}</span>
+                    </div>
+
+                    <div class="people-selector-grid">
+                        ${quickCounts.map(num => {
+                            const active = !isCustom && selectedCount === num;
+                            return `
+                                <button
+                                    type="button"
+                                    class="people-count-btn ${active ? 'selected' : ''}"
+                                    onclick="setPeopleCount('${dayId}', ${loadIndex}, ${num}, false)"
+                                >${num}</button>
+                            `;
+                        }).join('')}
+                        <button
+                            type="button"
+                            class="people-count-btn ${isCustom ? 'selected' : ''}"
+                            onclick="setPeopleCount('${dayId}', ${loadIndex}, ${selectedCount > 6 ? selectedCount : 7}, true)"
+                            title="Escolher outra quantidade"
+                        >+ Outro</button>
+                    </div>
+
+                    ${isCustom ? `
+                        <div class="people-custom-row">
+                            <span class="people-custom-label">Qtd. de pessoas:</span>
+                            <input
+                                id="customPeopleInput_${dayId}_${loadIndex}"
+                                type="number"
+                                inputmode="numeric"
+                                min="0"
+                                max="${MAX_CUSTOM_PEOPLE}"
+                                class="people-custom-input"
+                                value="${selectedCount}"
+                                oninput="handleCustomPeopleInput('${dayId}', ${loadIndex}, this.value)"
+                            >
+                        </div>
+                    ` : ''}
+
+                    <div id="peopleInputsList_${dayId}_${loadIndex}" class="people-inputs-list">
+                        ${buildPeopleInputsHTML(dayId, loadIndex, load)}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPeopleSectionOnly(dayId, loadIndex, keepCustomFocus) {
+            const load = state.loads[dayId] && state.loads[dayId][loadIndex];
+            const boxEl = document.getElementById(`peopleBox_${dayId}_${loadIndex}`);
+            if (!load || !boxEl) {
+                renderAll();
+                return;
+            }
+            const activeElemId = document.activeElement ? document.activeElement.id : '';
+            const selStart = document.activeElement && typeof document.activeElement.selectionStart === 'number'
+                ? document.activeElement.selectionStart
+                : null;
+                boxEl.outerHTML = buildPeopleBoxHTML(dayId, loadIndex, load);
+
+            if (keepCustomFocus && activeElemId) {
+                const restoredInput = document.getElementById(activeElemId);
+                if (restoredInput) {
+                    restoredInput.focus();
+                    if (selStart !== null && typeof restoredInput.setSelectionRange === 'function') {
+                        try {
+                            restoredInput.setSelectionRange(selStart, selStart);
+                        } catch (e) {}
+                    }
+                }
+            }
+        }
+
+        function handleCurrencyInput(inputEl, dayId, loadIndex) {
+            const formatted = formatCurrencyInputMask(inputEl.value);
+            inputEl.value = formatted;
+            updateLoadField(dayId, loadIndex, 'valor', formatted);
+        }
+
+        function setTodayDate(dayId, loadIndex) {
+            const today = getTodayISO();
+            if (!state.loads[dayId] || !state.loads[dayId][loadIndex]) return;
+            state.loads[dayId][loadIndex].data = today;
+            saveState();
+            renderAll();
+            showToast('Data preenchida com Hoje!');
+        }
+
+        function addNewLoad(dayId) {
+            if (!state.loads[dayId]) state.loads[dayId] = [];
+            state.loads[dayId].push(createEmptyLoad());
+            saveState();
+            renderAll();
+            showToast('Nova carrada adicionada!');
+
+            setTimeout(() => {
+                const cards = document.querySelectorAll(`[data-day-card="${dayId}"]`);
+                if (cards.length > 0) {
+                    const lastCard = cards[cards.length - 1];
+                    lastCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    const firstInput = lastCard.querySelector('input[type="text"]');
+                    if (firstInput) {
+                        firstInput.focus({ preventScroll: true });
+                    }
+                }
+            }, 90);
+        }
+
+        function duplicateLoad(dayId, loadIndex) {
+            const original = state.loads[dayId] && state.loads[dayId][loadIndex];
+            if (!original) return;
+            const copy = {
+                ...original,
+                id: 'load_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+                nomesPessoas: Array.isArray(original.nomesPessoas) ? [...original.nomesPessoas] : ['', '', '']
+            };
+            state.loads[dayId].splice(loadIndex + 1, 0, copy);
+            saveState();
+            renderAll();
+            showToast('Carrada duplicada!');
+        }
+
+        function requestRemoveLoad(dayId, loadIndex) {
+            const load = state.loads[dayId] && state.loads[dayId][loadIndex];
+            if (!load) return;
+            const dayObj = DAYS_OF_WEEK.find(d => d.id === dayId);
+            const motoristaInfo = load.motorista ? ` (${load.motorista})` : '';
+            document.getElementById('deleteSingleDesc').textContent =
+                `Tem certeza que deseja apagar a Carrada #${loadIndex + 1}${motoristaInfo} de ${dayObj ? dayObj.short : 'hoje'}?`;
+
+            pendingDeleteTarget = { dayId, loadIndex };
+            openModal('deleteSingleModal');
+        }
+
+        function confirmRemoveSingleLoad() {
+            if (!pendingDeleteTarget) return;
+            const { dayId, loadIndex } = pendingDeleteTarget;
+
+            if (state.loads[dayId].length <= 1) {
+                state.loads[dayId][0] = createEmptyLoad();
+                showToast('Carrada apagada.');
+            } else {
+                state.loads[dayId].splice(loadIndex, 1);
+                showToast('Carrada apagada!');
+            }
+
+            pendingDeleteTarget = null;
+            closeModal('deleteSingleModal');
+            saveState();
+            renderAll();
+        }
+
+        // =====================================================================
+        // RENDERIZAÇÃO DOS CARTÕES E DA OBSERVAÇÃO DO DIA
+        // =====================================================================
+        function buildLoadCardHTML(dayId, load, index) {
+            const periodos = ['Manhã', 'Tarde', 'Integral'];
+
+            return `
+                <article data-day-card="${dayId}" class="load-card">
+                    <!-- Cabeçalho do Cartão -->
+                    <div class="load-card-header">
+                        <div class="load-badge-group">
+                            <span class="load-number">Carrada #${index + 1}</span>
+                            <span class="load-period-tag">${escapeHTML(load.periodo || 'Manhã')}</span>
+                        </div>
+
+                        <div class="card-actions">
+                            <button type="button" class="card-action-btn dup" onclick="duplicateLoad('${dayId}', ${index})" title="Duplicar carrada">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                                </svg>
+                                <span>Duplicar</span>
+                            </button>
+
+                            <button type="button" class="card-action-btn del" onclick="requestRemoveLoad('${dayId}', ${index})" title="Apagar esta carrada">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                                </svg>
+                                <span>Apagar</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="load-card-body">
+                        <!-- 1. Motorista da carrada -->
+                        <div class="field-group">
+                            <label class="field-label">Motorista da carrada</label>
+                            <input
+                                type="text"
+                                class="field-input"
+                                value="${escapeHTML(load.motorista)}"
+                                placeholder="Nome do motorista"
+                                oninput="updateLoadField('${dayId}', ${index}, 'motorista', this.value)"
+                            >
+                        </div>
+
+                        <!-- 2. Qtd. de carrada -->
+                        <div class="field-group">
+                            <label class="field-label">Qtd. de carrada</label>
+                            <input
+                                type="text"
+                                class="field-input"
+                                value="${escapeHTML(load.quantidadeCarrada)}"
+                                placeholder="Ex: 1 carga / 12m³"
+                                oninput="updateLoadField('${dayId}', ${index}, 'quantidadeCarrada', this.value)"
+                            >
+                        </div>
+
+                        <!-- 3. Seletor de pessoas + Nomes dinâmicos -->
+                        ${buildPeopleBoxHTML(dayId, index, load)}
+
+                        <!-- 4. Data + Botão Hoje -->
+                        <div class="field-group">
+                            <div class="field-label-row">
+                                <label class="field-label">Data</label>
+                                <button type="button" class="btn-today" onclick="setTodayDate('${dayId}', ${index})">Hoje</button>
+                            </div>
+                            <input
+                                type="date"
+                                class="field-input"
+                                value="${escapeHTML(load.data)}"
+                                onchange="updateLoadField('${dayId}', ${index}, 'data', this.value)"
+                            >
+                        </div>
+
+                        <!-- 5. De quem é a carrada -->
+                        <div class="field-group">
+                            <label class="field-label">De quem é a carrada</label>
+                            <input
+                                type="text"
+                                class="field-input"
+                                value="${escapeHTML(load.deQuem)}"
+                                placeholder="Cliente, fazenda, depósito ou responsável"
+                                oninput="updateLoadField('${dayId}', ${index}, 'deQuem', this.value)"
+                            >
+                        </div>
+
+                        <!-- 6. Seletor de turno: Manhã / Tarde / Integral -->
+                        <div class="field-group">
+                            <label class="field-label">Turno (Manhã / Tarde / Integral)</label>
+                            <div class="period-grid">
+                                ${periodos.map(p => {
+                                    const selected = (load.periodo || 'Manhã') === p;
+                                    return `
+                                        <button
+                                            type="button"
+                                            class="period-btn ${selected ? 'selected' : ''}"
+                                            onclick="updateLoadField('${dayId}', ${index}, 'periodo', '${p}')"
+                                        >${p}</button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <!-- 7. Valor da carrada -->
+                        <div class="field-group">
+                            <label class="field-label">Valor da carrada</label>
+                            <div class="currency-wrap">
+                                <span class="currency-prefix">R$</span>
+                                <input
+                                    type="text"
+                                    inputmode="numeric"
+                                    class="currency-input"
+                                    value="${escapeHTML(load.valor)}"
+                                    placeholder="0,00"
+                                    oninput="handleCurrencyInput(this, '${dayId}', ${index})"
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+        
+        function buildDayNoteCardHTML(dayObj) {
+            const noteText = (state.dayNotes && state.dayNotes[dayObj.id]) || '';
+            const hasText = noteText.trim().length > 0;
+
+            return `
+                <section class="obs-card">
+                    <div class="obs-header">
+                        <div class="obs-title-group">
+                            <span class="obs-icon">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+                                </svg>
+                            </span>
+                            <label for="dayNote_${dayObj.id}" class="obs-label">Obs. do dia (${dayObj.short})</label>
+                        </div>
+
+                        ${hasText
+                            ? `<button type="button" class="obs-clear-btn" onclick="clearDayNote('${dayObj.id}')">Limpar</button>`
+                            : `<span class="obs-opt-tag">Opcional</span>`
+                        }
+                    </div>
+
+                    <div class="obs-body">
+                        <textarea
+                            id="dayNote_${dayObj.id}"
+                            data-day-note="true"
+                            rows="3"
+                            class="obs-textarea"
+                            placeholder="Anotações gerais de ${dayObj.short} (ex: diesel, pedágio, despesas, recados...)"
+                            oninput="updateDayNote('${dayObj.id}', this.value, this)"
+                        >${escapeHTML(noteText)}</textarea>
+                    </div>
+                </section>
+            `;
+        }
+
+        function renderAll() {
+            document.getElementById('truckTitleInput').value = state.truckTitle || '';
+            renderTabs();
+            updateSummaries();
+
+            const container = document.getElementById('cardsContainer');
+            const heading = document.getElementById('currentDayHeading');
+            const subtext = document.getElementById('currentDaySubtext');
+            const bottomAddBtn = document.getElementById('bottomAddBtn');
+
+            if (state.viewAllDays) {
+                heading.textContent = 'Semana Toda';
+                subtext.textContent = 'Todas as carradas, pessoas e observações da semana';
+                bottomAddBtn.classList.add('hidden');
+
+                container.innerHTML = DAYS_OF_WEEK.map(day => {
+                    const dayLoads = state.loads[day.id] || [];
+                    const daySum = dayLoads.reduce((acc, item) => acc + parseCurrencyValue(item.valor), 0);
+
+                    return `
+                        <section style="margin-bottom: 28px;">
+                            <div class="week-day-banner">
+                                <h3>${day.full}</h3>
+                                <span>${formatBRL(daySum)}</span>
+                            </div>
+                            <div>
+                                ${dayLoads.map((load, idx) => buildLoadCardHTML(day.id, load, idx)).join('')}
+                            </div>
+                            <button type="button" class="btn-add-more" onclick="addNewLoad('${day.id}')">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>
+                                </svg>
+                                <span>+ Adicionar mais (${day.short})</span>
+                            </button>
+                            ${buildDayNoteCardHTML(day)}
+                        </section>
+                    `;
+                }).join('');
+            } else {
+                const activeDayObj = DAYS_OF_WEEK.find(d => d.id === state.activeDay) || DAYS_OF_WEEK[0];
+                heading.textContent = activeDayObj.full;
+                subtext.textContent = `Anotações de ${activeDayObj.short}`;
+                bottomAddBtn.classList.remove('hidden');
+
+                const dayLoads = state.loads[state.activeDay] || [];
+                container.innerHTML = `
+                    <div>
+                        ${dayLoads.map((load, idx) => buildLoadCardHTML(state.activeDay, load, idx)).join('')}
+                    </div>
+
+                    <button type="button" class="btn-add-more" onclick="addNewLoad('${state.activeDay}')">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>
+                        </svg>
+                        <span>+ Adicionar mais (${activeDayObj.short})</span>
+                    </button>
+
+                    ${buildDayNoteCardHTML(activeDayObj)}
+                `;
+            }
+
+            document.querySelectorAll('textarea[data-day-note="true"]').forEach(autoResizeTextarea);
+        }
+
+        // =====================================================================
+        // MODAL: RESUMO DA SEMANA
+        // =====================================================================
+        function openWeekSummaryModal() {
+            const truckName = state.truckTitle && state.truckTitle.trim() ? state.truckTitle.trim() : 'Não informado';
+            document.getElementById('summaryTruckSubtitle').textContent = `Caminhão: ${truckName}`;
+
+            const breakdownEl = document.getElementById('weekSummaryBreakdown');
+            let grandTotal = 0;
+            let totalLoads = 0;
+            let totalPeople = 0;
+
+            breakdownEl.innerHTML = DAYS_OF_WEEK.map(day => {
+                const loads = state.loads[day.id] || [];
+                let dayTotal = 0;
+                let dayCount = 0;
+                let dayPeople = 0;
+
+                loads.forEach(item => {
+                    const v = parseCurrencyValue(item.valor);
+                    const pCount = getSelectedPeopleCount(item);
+                    dayTotal += v;
+                    dayPeople += pCount;
+                    if (isLoadFilled(item)) dayCount++;
+                });
+
+                grandTotal += dayTotal;
+                totalLoads += dayCount;
+                totalPeople += dayPeople;
+                const noted = hasDayNote(day.id);
+
+                return `
+                    <div class="summary-row ${(dayTotal > 0 || dayCount > 0 || noted) ? 'has-val' : ''}" onclick="closeModal('weekSummaryModal'); selectDay('${day.id}');">
+                        <div>
+                            <div class="summary-day-name">
+                                <span>${day.full}</span>
+                                ${noted ? '<span class="obs-opt-tag">Obs.</span>' : ''}
+                            </div>
+                            <div class="summary-day-meta">${dayCount} ${dayCount === 1 ? 'carrada' : 'carradas'} • ${dayPeople} ${dayPeople === 1 ? 'pessoa' : 'pessoas'}</div>
+                        </div>
+                        <span class="summary-day-val">${formatBRL(dayTotal)}</span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('summaryModalGrandTotal').textContent = formatBRL(grandTotal);
+            document.getElementById('summaryModalTotalLoads').textContent = `${totalLoads} ${totalLoads === 1 ? 'carrada somada' : 'carradas somadas'}`;
+            document.getElementById('summaryModalTotalPeople').textContent = `${totalPeople} ${totalPeople === 1 ? 'pessoa escolhida' : 'pessoas escolhidas'}`;
+
+            openModal('weekSummaryModal');
+        }   
+        
+        // =====================================================================
+        // MODAL: WHATSAPP E CÓPIA DE RELATÓRIO
+        // =====================================================================
+        function generateFormattedReport(scope) {
+            const truckName = state.truckTitle && state.truckTitle.trim() ? state.truckTitle.trim() : 'Não informado';
+            const lines = [];
+            lines.push(`*AGENDAR — CONTROLE DE CARRADAS*`);
+            lines.push(`*Caminhão:* ${truckName}`);
+            lines.push(`--------------------------------`);
+
+            const daysToInclude = scope === 'day'
+                ? DAYS_OF_WEEK.filter(d => d.id === state.activeDay)
+                : DAYS_OF_WEEK;
+
+            let grandTotal = 0;
+            let totalLoadsExported = 0;
+
+            daysToInclude.forEach(day => {
+                const loads = state.loads[day.id] || [];
+                const validLoads = loads.filter(isLoadFilled);
+                const dayNote = (state.dayNotes && state.dayNotes[day.id]) ? state.dayNotes[day.id].trim() : '';
+
+                if (validLoads.length > 0 || dayNote.length > 0 || scope === 'day') {
+                    lines.push(`\n*${day.full.toUpperCase()}*`);
+                    if (validLoads.length === 0) {
+                        lines.push(`_Nenhuma carrada anotada._`);
+                    } else {
+                        validLoads.forEach((l, idx) => {
+                            totalLoadsExported++;
+                            const valNum = parseCurrencyValue(l.valor);
+                            grandTotal += valNum;
+                            const selectedCount = getSelectedPeopleCount(l);
+                            const peopleNames = getPeopleList(l);
+
+                            lines.push(`*Carrada #${idx + 1}* (${l.periodo || 'Manhã'})`);
+                            if (l.motorista) lines.push(`• Motorista da carrada: ${l.motorista}`);
+                            if (l.quantidadeCarrada) lines.push(`• Qtd. de carrada: ${l.quantidadeCarrada}`);
+                            if (selectedCount > 0 || peopleNames.length > 0) {
+                                const namesStr = peopleNames.length > 0 ? `: ${peopleNames.join(', ')}` : '';
+                                lines.push(`• Pessoas (${selectedCount} escolhida${selectedCount === 1 ? '' : 's'})${namesStr}`);
+                            }
+                            if (l.data) lines.push(`• Data: ${formatDateBR(l.data)}`);
+                            if (l.deQuem) lines.push(`• De quem é a carrada: ${l.deQuem}`);
+                            if (valNum > 0) lines.push(`• Valor da carrada: ${formatBRL(valNum)}`);
+                            lines.push(``);
+                        });
+                    }
+
+                    if (dayNote.length > 0) {
+                        lines.push(`*Obs. do dia (${day.short}):* ${dayNote}`);
+                    }
+                }
+            });
+
+            lines.push(`--------------------------------`);
+            lines.push(`*Total de carradas:* ${totalLoadsExported}`);
+            lines.push(`*Soma Total:* ${formatBRL(grandTotal)}`);
+
+            return lines.join('\n');
+        }
+
+        function openShareModal(forcedScope) {
+            const activeDayObj = DAYS_OF_WEEK.find(d => d.id === state.activeDay) || DAYS_OF_WEEK[0];
+            document.getElementById('shareDayName').textContent = activeDayObj.short;
+            const initialScope = forcedScope || (state.viewAllDays ? 'week' : 'day');
+            setShareScope(initialScope);
+            openModal('shareModal');
+        }
+
+        function setShareScope(scope) {
+            currentShareScope = scope;
+            const dayBtn = document.getElementById('shareScopeDayBtn');
+            const weekBtn = document.getElementById('shareScopeWeekBtn');
+
+            if (scope === 'day') {
+                dayBtn.classList.add('active');
+                weekBtn.classList.remove('active');
+            } else {
+                weekBtn.classList.add('active');
+                dayBtn.classList.remove('active');
+            }
+
+            document.getElementById('sharePreviewText').value = generateFormattedReport(scope);
+        }
+
+        function copyShareText() {
+            const textarea = document.getElementById('sharePreviewText');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('Relatório copiado!');
+            } catch (err) {
+                showToast('Não foi possível copiar.');
+            }
+        }
+
+        function sendToWhatsApp() {
+            const text = document.getElementById('sharePreviewText').value;
+            const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+
+        // =====================================================================
+        // BACKUP (.JSON) E RESTAURAÇÃO
+        // =====================================================================
+        function downloadBackupFile() {
+            try {
+                const dataStr = JSON.stringify(state, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `agendar_caminhao_backup_${getTodayISO()}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Backup (.json) exportado!');
+            } catch (e) {
+                showToast('Erro ao gerar backup.');
+            }
+        }
+
+        function restoreBackupFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || typeof parsed !== 'object' || !parsed.loads) {
+                        showToast('Arquivo de backup inválido.');
+                        return;
+                    }
+                    if (!parsed.dayNotes || typeof parsed.dayNotes !== 'object') {
+                        parsed.dayNotes = {};
+                    }
+                    DAYS_OF_WEEK.forEach(d => {
+                        if (!Array.isArray(parsed.loads[d.id]) || parsed.loads[d.id].length === 0) {
+                            parsed.loads[d.id] = [createEmptyLoad()];
+                        } else {
+                            parsed.loads[d.id] = parsed.loads[d.id].map(normalizeLoad);
+                        }
+                        if (typeof parsed.dayNotes[d.id] !== 'string') {
+                            parsed.dayNotes[d.id] = '';
+                        }
+                    });
+                    state = { ...getDefaultState(), ...parsed };
+                    saveState();
+                    renderAll();
+                    closeModal('backupModal');
+                    showToast('Backup restaurado com sucesso!');
+                } catch (err) {
+                    showToast('Erro ao ler arquivo de backup.');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // =====================================================================
+        // LIMPEZA SEGURA EM 2 ETAPAS
+        // =====================================================================
+        function openClearModal() {
+            resetClearModal();
+            openModal('clearModal');
+        }
+
+        function resetClearModal() {
+            pendingClearScope = null;
+            const activeDayObj = DAYS_OF_WEEK.find(d => d.id === state.activeDay) || DAYS_OF_WEEK[0];
+            document.getElementById('clearDayBtnName').textContent = activeDayObj.short;
+            document.getElementById('clearModalTitle').textContent = 'Apagar Anotações?';
+            document.getElementById('clearModalDesc').textContent = 'Seus dados ficam salvos até você decidir apagar. Escolha abaixo:';
+            document.getElementById('clearStep1').classList.remove('hidden');
+            document.getElementById('clearStep2').classList.add('hidden');
+        }
+
+        function prepareClearStep2(scope) {
+            pendingClearScope = scope;
+            const activeDayObj = DAYS_OF_WEEK.find(d => d.id === state.activeDay) || DAYS_OF_WEEK[0];
+            document.getElementById('clearModalTitle').textContent = 'Tem certeza absoluta?';
+            document.getElementById('clearModalDesc').textContent = scope === 'day'
+                ? `Todas as carradas e a Obs. do dia de ${activeDayObj.full} serão apagadas.`
+                : 'Todas as carradas e Obs. do dia de Segunda a Domingo serão apagadas.';
+            document.getElementById('clearStep1').classList.add('hidden');
+            document.getElementById('clearStep2').classList.remove('hidden');
+        }
+
+        function executeConfirmedClear() {
+            if (pendingClearScope === 'day') {
+                state.loads[state.activeDay] = [createEmptyLoad()];
+                if (state.dayNotes) state.dayNotes[state.activeDay] = '';
+                showToast('Dia apagado!');
+            } else if (pendingClearScope === 'week') {
+                const keptTruckTitle = state.truckTitle;
+                state = getDefaultState();
+                state.truckTitle = keptTruckTitle;
+                showToast('Semana inteira apagada!');
+            }
+            saveState();
+            renderAll();
+            closeModal('clearModal');
+        }
+
+        // =====================================================================
+        // MODAIS, TOAST & MANIFEST
+        // =====================================================================
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('open');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('open');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2400);
+        }
+
+        function setupDynamicManifest() {
+            try {
+                const manifest = {
+                    name: 'Agendar — Controle de Carradas',
+                    short_name: 'Agendar',
+                    start_url: '.',
+                    display: 'standalone',
+                    background_color: '#0f172a',
+                    theme_color: '#0f172a',
+                    description: 'Aplicativo offline de anotações e controle semanal de carradas de caminhão'
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = URL.createObjectURL(blob);
+                document.head.appendChild(link);
+            } catch (e) {
+                console.warn('Manifest ignorado:', e);
+            }
+        }
+
+        window.onload = function() {
+            requestPersistentStorage();
+            setupDynamicManifest();
+            renderAll();
+        };
+    </script>
+</body>
+</html>
